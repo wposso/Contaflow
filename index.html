@@ -1,0 +1,3280 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContaFlow — Plataforma Contable Profesional</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --surface: #ffffff;
+            --surface2: #f8f9fb;
+            --surface3: #eef1f5;
+            --border: #e2e6ed;
+            --border2: #cdd3dc;
+            --text: #1a2332;
+            --text2: #4a5568;
+            --text3: #94a3b8;
+            --accent: #1d4ed8;
+            --accent2: #2563eb;
+            --accent-light: #eff3ff;
+            --green: #16a34a;
+            --green-bg: #f0fdf4;
+            --red: #dc2626;
+            --red-bg: #fef2f2;
+            --amber: #d97706;
+            --amber-bg: #fffbeb;
+            --purple: #7c3aed;
+            --purple-bg: #f5f3ff;
+            --font: 'DM Sans', sans-serif;
+            --mono: 'DM Mono', monospace;
+            --display: 'Playfair Display', serif;
+            --radius: 10px;
+            --radius-sm: 7px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            min-width: 240px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .logo {
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-mark {
+            font-family: var(--display);
+            font-size: 21px;
+            color: var(--text);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-mark span {
+            color: var(--accent);
+        }
+
+        .logo-sub {
+            font-size: 10.5px;
+            color: var(--text3);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        .company-selector {
+            margin: 14px 12px;
+            padding: 11px 12px;
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0.15s;
+        }
+
+        .company-selector:hover {
+            border-color: var(--border2);
+        }
+
+        .cs-label {
+            font-size: 10px;
+            color: var(--text3);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .cs-name {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .cs-nit {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 2px;
+        }
+
+        .cs-arrow {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text3);
+            font-size: 11px;
+        }
+
+        .company-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            z-index: 200;
+            display: none;
+            box-shadow: var(--shadow-md);
+        }
+
+        .company-dropdown.open {
+            display: block;
+        }
+
+        .cd-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: background 0.12s;
+        }
+
+        .cd-item:hover {
+            background: var(--surface2);
+        }
+
+        .cd-item.active {
+            background: var(--accent-light);
+        }
+
+        .cd-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .cd-nit {
+            font-size: 11px;
+            color: var(--text3);
+        }
+
+        nav {
+            flex: 1;
+            padding: 8px 8px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 18px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            color: var(--text3);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0 8px;
+            margin-bottom: 5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.13s;
+            font-size: 13.5px;
+            color: var(--text2);
+            margin-bottom: 1px;
+        }
+
+        .nav-item:hover {
+            background: var(--surface2);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .nav-item .icon {
+            font-size: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-family: var(--mono);
+        }
+
+        .sidebar-bottom {
+            padding: 14px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--text3);
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 240px;
+            flex: 1;
+            height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: var(--shadow);
+        }
+
+        .page-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .period-badge {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 14px;
+            font-size: 12px;
+            color: var(--text2);
+            font-family: var(--mono);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: border-color 0.15s;
+        }
+
+        .period-badge:hover {
+            border-color: var(--border2);
+        }
+
+        .btn-export {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 7px 16px;
+            font-size: 13px;
+            font-family: var(--font);
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.15s;
+            box-shadow: 0 1px 4px rgba(29, 78, 216, 0.25);
+        }
+
+        .btn-export:hover {
+            background: var(--accent2);
+        }
+
+        .content {
+            padding: 26px;
+            flex: 1;
+        }
+
+        /* PAGES */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* KPI CARDS */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: var(--text3);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-family: var(--mono);
+            font-weight: 500;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .kpi-value.green {
+            color: var(--green);
+        }
+
+        .kpi-value.red {
+            color: var(--red);
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 6px;
+        }
+
+        .kpi-trend {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: var(--mono);
+            font-weight: 500;
+        }
+
+        .kpi-trend.up {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .kpi-trend.down {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .kpi-accent-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .dash-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .dash-grid-3 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 13px;
+            color: var(--text2);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title-text {
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* BAR CHART */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 140px;
+        }
+
+        .bar-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bar-wrap {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .bar {
+            width: 100%;
+            border-radius: 4px 4px 0 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            min-height: 4px;
+        }
+
+        .bar:hover {
+            opacity: 0.75;
+        }
+
+        .bar-label {
+            font-size: 10px;
+            color: var(--text3);
+            font-family: var(--mono);
+            text-align: center;
+        }
+
+        .bar-val {
+            font-size: 10px;
+            color: var(--text2);
+            font-family: var(--mono);
+            text-align: center;
+        }
+
+        /* PIE */
+        .pie-wrap {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .pie-svg {
+            flex-shrink: 0;
+        }
+
+        .pie-legend {
+            flex: 1;
+        }
+
+        .pie-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pie-item:last-child {
+            border-bottom: none;
+        }
+
+        .pie-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .pie-name {
+            font-size: 12px;
+            color: var(--text2);
+            flex: 1;
+        }
+
+        .pie-pct {
+            font-size: 12px;
+            font-family: var(--mono);
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        /* INDICATORS TABLE */
+        .ind-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .ind-table th {
+            font-size: 11px;
+            color: var(--text3);
+            text-align: left;
+            padding: 0 0 10px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .ind-table td {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .ind-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .ind-name {
+            color: var(--text2);
+        }
+
+        .ind-val {
+            font-family: var(--mono);
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .ind-status {
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .ind-status.ok {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .ind-status.warn {
+            background: var(--amber-bg);
+            color: var(--amber);
+        }
+
+        .ind-status.bad {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        /* CENTROS DE COSTO */
+        .cc-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .cc-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: var(--shadow);
+        }
+
+        .cc-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--border2);
+        }
+
+        .cc-card.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .cc-code {
+            font-size: 10px;
+            font-family: var(--mono);
+            color: var(--text3);
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .cc-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .cc-ing {
+            font-size: 18px;
+            font-family: var(--mono);
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        .cc-ing-label {
+            font-size: 10px;
+            color: var(--text3);
+        }
+
+        /* ESF */
+        .esf-section {
+            margin-bottom: 22px;
+        }
+
+        .esf-section-title {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--accent);
+            padding: 8px 0;
+            border-bottom: 2px solid var(--accent-light);
+            margin-bottom: 2px;
+            font-weight: 600;
+        }
+
+        .esf-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 6px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.12s;
+        }
+
+        .esf-row:hover {
+            background: var(--surface2);
+            border-radius: 4px;
+        }
+
+        .esf-cuenta {
+            font-size: 11px;
+            font-family: var(--mono);
+            color: var(--text3);
+            width: 90px;
+            flex-shrink: 0;
+        }
+
+        .esf-nombre {
+            font-size: 13px;
+            color: var(--text2);
+            flex: 1;
+        }
+
+        .esf-valor {
+            font-size: 13px;
+            font-family: var(--mono);
+            color: var(--text);
+            text-align: right;
+            min-width: 150px;
+            font-weight: 500;
+        }
+
+        .esf-total-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 6px;
+            border-top: 2px solid var(--border);
+            margin-top: 4px;
+        }
+
+        .esf-total-row .esf-nombre {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .esf-total-row .esf-valor {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 15px;
+        }
+
+        .esf-subtotal-row {
+            display: flex;
+            align-items: center;
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 9px 10px;
+            margin: 6px 0;
+        }
+
+        .esf-subtotal-row .esf-nombre {
+            font-size: 12px;
+            color: var(--text2);
+            font-weight: 500;
+        }
+
+        .esf-subtotal-row .esf-valor {
+            font-size: 13px;
+            font-family: var(--mono);
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* UPLOAD */
+        .upload-area {
+            border: 2px dashed var(--border2);
+            border-radius: var(--radius);
+            padding: 44px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 22px;
+            background: var(--surface);
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .upload-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .upload-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .upload-sub {
+            font-size: 13px;
+            color: var(--text3);
+        }
+
+        .upload-formats {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .format-badge {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 3px 10px;
+            font-size: 11px;
+            color: var(--text3);
+            font-family: var(--mono);
+        }
+
+        .uploads-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .upload-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .upload-file-icon {
+            font-size: 22px;
+        }
+
+        .upload-info {
+            flex: 1;
+        }
+
+        .upload-filename {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .upload-meta {
+            font-size: 12px;
+            color: var(--text3);
+            margin-top: 2px;
+        }
+
+        .upload-status {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .upload-status.processed {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .upload-status.pending {
+            background: var(--amber-bg);
+            color: var(--amber);
+        }
+
+        /* MULTI-EMPRESA */
+        .empresa-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .empresa-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .empresa-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .empresa-card.active {
+            border-color: var(--accent);
+        }
+
+        .empresa-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .empresa-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .empresa-nit {
+            font-size: 12px;
+            font-family: var(--mono);
+            color: var(--text3);
+            margin-bottom: 14px;
+        }
+
+        .empresa-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .empresa-stat-v {
+            font-size: 14px;
+            font-family: var(--mono);
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .empresa-stat-l {
+            font-size: 10px;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .empresa-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        /* ALERTS */
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .alert-item {
+            background: var(--surface2);
+            border-left: 3px solid;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            padding: 12px 14px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .alert-item.warn {
+            border-color: var(--amber);
+        }
+
+        .alert-item.info {
+            border-color: var(--accent);
+        }
+
+        .alert-item.ok {
+            border-color: var(--green);
+        }
+
+        .alert-icon {
+            font-size: 14px;
+        }
+
+        .alert-msg {
+            font-size: 12.5px;
+            color: var(--text2);
+        }
+
+        .alert-msg strong {
+            color: var(--text);
+        }
+
+        .alert-time {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 3px;
+            font-family: var(--mono);
+        }
+
+        /* MONTH SELECTOR */
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .month-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 9px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.13s;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text3);
+            box-shadow: var(--shadow);
+        }
+
+        .month-btn:hover {
+            border-color: var(--border2);
+            color: var(--text2);
+        }
+
+        .month-btn.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .month-btn.has-data::after {
+            content: '•';
+            display: block;
+            color: var(--green);
+            font-size: 8px;
+            margin-top: 1px;
+        }
+
+        /* SCROLLABLE */
+        .scrollable {
+            overflow-y: auto;
+            max-height: 340px;
+        }
+
+        .scrollable::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .scrollable::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .scrollable::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 2px;
+        }
+
+        /* COMPARATIVO */
+        .comp-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .comp-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .comp-label {
+            font-size: 12px;
+            color: var(--text2);
+            width: 130px;
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .comp-bar-wrap {
+            flex: 1;
+            height: 28px;
+            background: var(--surface2);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .comp-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            transition: width 0.6s ease;
+        }
+
+        .comp-val {
+            font-size: 11px;
+            font-family: var(--mono);
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 20px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 3px;
+            width: fit-content;
+        }
+
+        .tab {
+            padding: 6px 18px;
+            border-radius: 5px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text2);
+            transition: all 0.13s;
+            font-weight: 400;
+        }
+
+        .tab.active {
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 500;
+            box-shadow: var(--shadow);
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--text);
+        }
+
+        /* FADE IN */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page.active {
+            animation: fadeUp 0.25s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-mark">Conta<span>Flow</span></div>
+            <div class="logo-sub">Plataforma Contable</div>
+        </div>
+
+        <div class="company-selector" onclick="toggleDropdown()">
+            <div class="cs-label">Empresa activa</div>
+            <div class="cs-name" id="cs-name">Gecko Seguridad</div>
+            <div class="cs-nit" id="cs-nit">NIT 901.482.914-2</div>
+            <div class="cs-arrow">▾</div>
+            <div class="company-dropdown" id="company-dropdown">
+                <div class="cd-item active" onclick="selectCompany(0,event)">
+                    <div class="cd-name">Gecko Seguridad Ltda.</div>
+                    <div class="cd-nit">NIT 901.482.914-2</div>
+                </div>
+                <div class="cd-item" onclick="selectCompany(1,event)">
+                    <div class="cd-name">Constructora Andina S.A.S.</div>
+                    <div class="cd-nit">NIT 800.234.567-1</div>
+                </div>
+                <div class="cd-item" onclick="selectCompany(2,event)">
+                    <div class="cd-name">Logística del Norte S.A.S.</div>
+                    <div class="cd-nit">NIT 900.876.543-3</div>
+                </div>
+            </div>
+        </div>
+
+        <nav>
+            <div class="nav-section">
+                <div class="nav-label">Principal</div>
+                <div class="nav-item active" onclick="navigate('dashboard',this)">
+                    <span class="icon">◉</span> Dashboard
+                </div>
+                <div class="nav-item" onclick="navigate('empresas',this)">
+                    <span class="icon">⬡</span> Mis empresas
+                </div>
+                <div class="nav-item" onclick="navigate('carga',this)">
+                    <span class="icon">⬆</span> Cargar datos
+                    <span class="nav-badge">1</span>
+                </div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-label">Estados financieros</div>
+                <div class="nav-item" onclick="navigate('esf',this)">
+                    <span class="icon">▦</span> Situación financiera
+                </div>
+                <div class="nav-item" onclick="navigate('eri',this)">
+                    <span class="icon">▤</span> Estado de resultados
+                </div>
+                <div class="nav-item" onclick="navigate('balance',this)">
+                    <span class="icon">▧</span> Balance general
+                </div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-label">Análisis</div>
+                <div class="nav-item" onclick="navigate('centros',this)">
+                    <span class="icon">◈</span> Centros de costo
+                </div>
+                <div class="nav-item" onclick="navigate('indicadores',this)">
+                    <span class="icon">◎</span> Indicadores
+                </div>
+                <div class="nav-item" onclick="navigate('comparativo',this)">
+                    <span class="icon">≋</span> Comparativo
+                </div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-label">Portal cliente</div>
+                <div class="nav-item" onclick="navigate('reporte-cliente',this)" style="position:relative">
+                    <span class="icon">◫</span> Reporte ejecutivo
+                    <span class="nav-badge" style="background:var(--green);font-size:9px">NUEVO</span>
+                </div>
+                <div class="nav-item" onclick="abrirModoPresenta()">
+                    <span class="icon">▶</span> Modo presentación
+                </div>
+            </div>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="avatar">CR</div>
+            <div>
+                <div class="user-name">Adriana Rodríguez Enciso</div>
+                <div class="user-role">Contador · Superadmin</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <div class="topbar">
+            <div class="page-title" id="page-title">Dashboard general</div>
+            <div class="topbar-actions">
+                <div class="period-badge" onclick="toggleMonths()">📅 Enero 2026 ▾</div>
+                <button class="btn-export" onclick="showExportMsg()">↓ Exportar PDF</button>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- ===== DASHBOARD ===== -->
+            <div class="page active" id="page-dashboard">
+
+                <div class="kpi-grid">
+                    <div class="kpi-card" id="kpi-activo">
+                        <div class="kpi-label">Total activos</div>
+                        <div class="kpi-value" id="kpi-activo-val">$1.360M</div>
+                        <div class="kpi-sub" id="kpi-activo-sub">Corriente + No corriente</div>
+                        <div class="kpi-trend up" id="kpi-activo-trend">+3.2%</div>
+                        <div class="kpi-accent-bar" style="background:var(--accent)"></div>
+                    </div>
+                    <div class="kpi-card" id="kpi-ingresos">
+                        <div class="kpi-label">Ingresos operacionales</div>
+                        <div class="kpi-value green" id="kpi-ingresos-val">$2.940M</div>
+                        <div class="kpi-sub" id="kpi-ingresos-sub">Servicios de vigilancia</div>
+                        <div class="kpi-trend up" id="kpi-ingresos-trend">+5.1%</div>
+                        <div class="kpi-accent-bar" style="background:var(--green)"></div>
+                    </div>
+                    <div class="kpi-card" id="kpi-resultado">
+                        <div class="kpi-label">Resultado del periodo</div>
+                        <div class="kpi-value green" id="kpi-resultado-val">$286.8M</div>
+                        <div class="kpi-sub" id="kpi-resultado-sub">Utilidad neta Ene 2026</div>
+                        <div class="kpi-trend up" id="kpi-resultado-trend">+8.4%</div>
+                        <div class="kpi-accent-bar" style="background:var(--purple)"></div>
+                    </div>
+                    <div class="kpi-card" id="kpi-patrimonio">
+                        <div class="kpi-label">Patrimonio total</div>
+                        <div class="kpi-value" id="kpi-patrimonio-val">$890.8M</div>
+                        <div class="kpi-sub" id="kpi-patrimonio-sub">Capital + Reservas + Resultado</div>
+                        <div class="kpi-trend up" id="kpi-patrimonio-trend">+2.1%</div>
+                        <div class="kpi-accent-bar" style="background:var(--amber)"></div>
+                    </div>
+                </div>
+
+                <div class="dash-grid-3">
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Ingresos por centro de costo</span><span
+                                style="font-size:11px;color:var(--text3)">Enero 2026</span></div>
+                        <div class="bar-chart" id="bar-cc"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Distribución activos</span></div>
+                        <div class="pie-wrap" id="pie-activos"></div>
+                    </div>
+                </div>
+
+                <div class="dash-grid">
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Indicadores clave</span><span
+                                style="font-size:11px;color:var(--text3);cursor:pointer;color:var(--accent)"
+                                onclick="navigate('indicadores',null)">Ver todos →</span></div>
+                        <table class="ind-table" id="ind-mini"></table>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Actividad reciente</span></div>
+                        <div class="alert-list" id="alerts-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== EMPRESAS ===== -->
+            <div class="page" id="page-empresas">
+                <div class="empresa-grid">
+                    <div class="empresa-card active" onclick="selectCompanyFull(0)">
+                        <div class="empresa-accent"
+                            style="background:linear-gradient(90deg,var(--accent),var(--accent2))"></div>
+                        <div class="empresa-logo" style="background:linear-gradient(135deg,#185FA5,#4f9eff)">G</div>
+                        <div class="empresa-name">Gecko Seguridad Ltda.</div>
+                        <div class="empresa-nit">NIT 901.482.914-2</div>
+                        <div class="empresa-stats">
+                            <div>
+                                <div class="empresa-stat-v">$1.360M</div>
+                                <div class="empresa-stat-l">Activos</div>
+                            </div>
+                            <div>
+                                <div class="empresa-stat-v">$2.940M</div>
+                                <div class="empresa-stat-l">Ingresos</div>
+                            </div>
+                            <div>
+                                <div class="empresa-stat-v">5</div>
+                                <div class="empresa-stat-l">C. costo</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empresa-card" onclick="selectCompanyFull(1)">
+                        <div class="empresa-accent" style="background:linear-gradient(90deg,var(--green),#059669)">
+                        </div>
+                        <div class="empresa-logo" style="background:linear-gradient(135deg,#065F46,#34d399)">C</div>
+                        <div class="empresa-name">Constructora Andina S.A.S.</div>
+                        <div class="empresa-nit">NIT 800.234.567-1</div>
+                        <div class="empresa-stats">
+                            <div>
+                                <div class="empresa-stat-v">$4.820M</div>
+                                <div class="empresa-stat-l">Activos</div>
+                            </div>
+                            <div>
+                                <div class="empresa-stat-v">$1.250M</div>
+                                <div class="empresa-stat-l">Ingresos</div>
+                            </div>
+                            <div>
+                                <div class="empresa-stat-v">3</div>
+                                <div class="empresa-stat-l">C. costo</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empresa-card" onclick="selectCompanyFull(2)">
+                        <div class="empresa-accent" style="background:linear-gradient(90deg,var(--amber),#D97706)">
+                        </div>
+                        <div class="empresa-logo" style="background:linear-gradient(135deg,#92400E,#fbbf24)">L</div>
+                        <div class="empresa-name">Logística del Norte S.A.S.</div>
+                        <div class="empresa-nit">NIT 900.876.543-3</div>
+                        <div class="empresa-stats">
+                            <div>
+                                <div class="empresa-stat-v">$890M</div>
+                                <div class="empresa-stat-l">Activos</div>
+                            </div>
+                            <div>
+                                <div class="empresa-stat-v">$650M</div>
+                                <div class="empresa-stat-l">Ingresos</div>
+                            </div>
+                            <div>
+                                <div class="empresa-stat-v">4</div>
+                                <div class="empresa-stat-l">C. costo</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:0">
+                    <div class="card-title"><span class="card-title-text">Resumen consolidado · Todas las
+                            empresas</span></div>
+                    <div class="comp-bars" style="padding-top:8px">
+                        <div class="comp-row">
+                            <div class="comp-label">Gecko Seguridad</div>
+                            <div class="comp-bar-wrap">
+                                <div class="comp-bar-fill" style="width:46%;background:var(--accent)"><span
+                                        class="comp-val">$1.360M activos</span></div>
+                            </div>
+                        </div>
+                        <div class="comp-row">
+                            <div class="comp-label">Constructora Andina</div>
+                            <div class="comp-bar-wrap">
+                                <div class="comp-bar-fill" style="width:78%;background:var(--green)"><span
+                                        class="comp-val">$4.820M activos</span></div>
+                            </div>
+                        </div>
+                        <div class="comp-row">
+                            <div class="comp-label">Logística del Norte</div>
+                            <div class="comp-bar-wrap">
+                                <div class="comp-bar-fill" style="width:30%;background:var(--amber)"><span
+                                        class="comp-val">$890M activos</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== CARGA ===== -->
+            <div class="page" id="page-carga">
+                <div class="upload-area" onclick="simulateUpload()">
+                    <div class="upload-icon">📂</div>
+                    <div class="upload-title">Arrastra tu archivo Excel aquí</div>
+                    <div class="upload-sub">o haz clic para seleccionar desde tu computador</div>
+                    <div class="upload-formats">
+                        <span class="format-badge">.xlsx</span>
+                        <span class="format-badge">.xls</span>
+                        <span class="format-badge">.csv</span>
+                    </div>
+                </div>
+                <div class="card-title" style="margin-bottom:14px"><span class="card-title-text">Archivos
+                        cargados</span></div>
+                <div class="uploads-list" id="uploads-list">
+                    <div class="upload-item">
+                        <div class="upload-file-icon">📊</div>
+                        <div class="upload-info">
+                            <div class="upload-filename">01_ENERO.xlsx</div>
+                            <div class="upload-meta">Gecko Seguridad · Cargado el 24 Mar 2026 · 1.056 registros
+                                procesados</div>
+                        </div>
+                        <div class="upload-status processed">Procesado</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ESF ===== -->
+            <div class="page" id="page-esf">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab(this,'esf-activos')">Activos</div>
+                    <div class="tab" onclick="switchTab(this,'esf-pasivos')">Pasivos</div>
+                    <div class="tab" onclick="switchTab(this,'esf-patrimonio')">Patrimonio</div>
+                </div>
+                <div id="esf-activos">
+                    <div class="esf-section">
+                        <div class="esf-section-title">Activo corriente</div>
+                        <div class="esf-row"><span class="esf-cuenta">11</span><span class="esf-nombre">Efectivo y
+                                equivalentes de efectivo</span><span class="esf-valor" id="esf-ef">$41,711,075</span>
+                        </div>
+                        <div class="esf-row"><span class="esf-cuenta">12</span><span
+                                class="esf-nombre">Inversiones</span><span class="esf-valor">$23,070,852</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1305</span><span class="esf-nombre">Deudores
+                                Comerciales</span><span class="esf-valor">$561,779,783</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1335</span><span class="esf-nombre">Anticipos y
+                                Avances a Proveedores</span><span class="esf-valor">$9,285,039</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1355</span><span class="esf-nombre">Anticipo de
+                                Impuestos Renta</span><span class="esf-valor">$21,990,102</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1355</span><span class="esf-nombre">Retención en
+                                la Fuente por Renta</span><span class="esf-valor">$88,786,982</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1355</span><span class="esf-nombre">Retención en
+                                la Fuente por IVA</span><span class="esf-valor">$51,831</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1355</span><span class="esf-nombre">Retención por
+                                ICA</span><span class="esf-valor">$75,554</span></div>
+                        <div class="esf-subtotal-row"><span class="esf-cuenta"></span><span class="esf-nombre">Total
+                                activo corriente</span><span class="esf-valor" id="esf-ac">$746,751,220</span></div>
+                    </div>
+                    <div class="esf-section">
+                        <div class="esf-section-title">Activo no corriente</div>
+                        <div class="esf-row"><span class="esf-cuenta">1516</span><span class="esf-nombre">Construcciones
+                                y Edificaciones</span><span class="esf-valor">$4,700,000</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1524</span><span class="esf-nombre">Equipo de
+                                Oficina</span><span class="esf-valor">$18,547,000</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1528</span><span class="esf-nombre">Equipo de
+                                Cómputo y Comunicación</span><span class="esf-valor">$46,535,038</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1540</span><span class="esf-nombre">Flota y Equipo
+                                de Transporte</span><span class="esf-valor">$680,206,412</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1560</span><span class="esf-nombre">Armamento de
+                                Vigilancia</span><span class="esf-valor">$150,534,184</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">1592</span><span class="esf-nombre">Depreciación
+                                Acumulada</span><span class="esf-valor" style="color:var(--red)">-$287,344,017</span>
+                        </div>
+                        <div class="esf-subtotal-row"><span class="esf-cuenta"></span><span class="esf-nombre">Total
+                                activo no corriente</span><span class="esf-valor">$613,178,618</span></div>
+                    </div>
+                    <div class="esf-total-row"><span class="esf-cuenta"></span><span class="esf-nombre">TOTAL
+                            ACTIVO</span><span class="esf-valor">$1,359,929,838</span></div>
+                </div>
+                <div id="esf-pasivos" style="display:none">
+                    <div class="esf-section">
+                        <div class="esf-section-title">Pasivo corriente</div>
+                        <div class="esf-row"><span class="esf-cuenta">2105</span><span class="esf-nombre">Obligaciones
+                                Financieras</span><span class="esf-valor">$38,854,967</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">2205</span><span class="esf-nombre">Proveedores
+                                Nacionales</span><span class="esf-valor">$8,639</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">2335</span><span class="esf-nombre">Costos y
+                                Gastos por Pagar</span><span class="esf-valor">$33,310,218</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">2365</span><span class="esf-nombre">Retención en
+                                la Fuente</span><span class="esf-valor">$6,972,258</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">2404</span><span class="esf-nombre">De Renta y
+                                Complementarios</span><span class="esf-valor">$67,632,000</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">2408</span><span class="esf-nombre">IVA por
+                                Pagar</span><span class="esf-valor">$4,103,906</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">2505</span><span class="esf-nombre">Salarios por
+                                Pagar</span><span class="esf-valor">$11,643,081</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">2510</span><span class="esf-nombre">Cesantías
+                                Consolidadas</span><span class="esf-valor">$14,718,503</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">2530</span><span class="esf-nombre">Prestaciones
+                                Extralegales</span><span class="esf-valor">$32,172,855</span></div>
+                        <div class="esf-subtotal-row"><span class="esf-cuenta"></span><span class="esf-nombre">Total
+                                pasivo corriente</span><span class="esf-valor">$221,665,809</span></div>
+                    </div>
+                    <div class="esf-section">
+                        <div class="esf-section-title">Pasivo no corriente</div>
+                        <div class="esf-row"><span class="esf-cuenta">2805</span><span class="esf-nombre">Otros
+                                Pasivos</span><span class="esf-valor">$155,077,270</span></div>
+                        <div class="esf-subtotal-row"><span class="esf-cuenta"></span><span class="esf-nombre">Total
+                                pasivo no corriente</span><span class="esf-valor">$155,077,270</span></div>
+                    </div>
+                    <div class="esf-total-row"><span class="esf-cuenta"></span><span class="esf-nombre">TOTAL
+                            PASIVO</span><span class="esf-valor" style="color:var(--red)">$376,743,079</span></div>
+                </div>
+                <div id="esf-patrimonio" style="display:none">
+                    <div class="esf-section">
+                        <div class="esf-section-title">Patrimonio</div>
+                        <div class="esf-row"><span class="esf-cuenta">3105</span><span class="esf-nombre">Capital
+                                Social</span><span class="esf-valor">$600,000,000</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">3305</span><span class="esf-nombre">Reserva
+                                Legal</span><span class="esf-valor">$29,082,015</span></div>
+                        <div class="esf-row"><span class="esf-cuenta">3605</span><span class="esf-nombre">Resultado del
+                                Periodo</span><span class="esf-valor" style="color:var(--green)">$286,757,596</span>
+                        </div>
+                        <div class="esf-row"><span class="esf-cuenta">3705</span><span class="esf-nombre">Resultado
+                                Ejercicios Anteriores</span><span class="esf-valor"
+                                style="color:var(--red)">-$25,019,455</span></div>
+                    </div>
+                    <div class="esf-total-row"><span class="esf-cuenta"></span><span class="esf-nombre">TOTAL
+                            PATRIMONIO</span><span class="esf-valor">$890,820,156</span></div>
+                    <div class="esf-total-row"
+                        style="border-top:1px solid var(--border);margin-top:8px;padding-top:16px"><span
+                            class="esf-cuenta"></span><span class="esf-nombre">TOTAL PASIVO + PATRIMONIO</span><span
+                            class="esf-valor">$1,267,563,235</span></div>
+                    <div
+                        style="margin-top:20px;padding:14px;background:var(--surface2);border-radius:var(--radius-sm);font-size:12px;color:var(--text3)">
+                        Representante Legal: <strong style="color:var(--text2)">Fernando Quevedo Rojas</strong> · C.C
+                        79.618.281 &nbsp;|&nbsp;
+                        Contador Público: <strong style="color:var(--text2)">Adriana Rodríguez Enciso</strong> · TP
+                        234976-T &nbsp;|&nbsp;
+                        Revisor Fiscal: <strong style="color:var(--text2)">José Luis Gómez Guzmán</strong> · TP 106453-T
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ERI ===== -->
+            <div class="page" id="page-eri">
+                <div class="dash-grid">
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Estado de resultados · Enero 2026</span>
+                        </div>
+                        <div class="esf-section">
+                            <div class="esf-section-title">Ingresos operacionales</div>
+                            <div class="esf-row"><span class="esf-cuenta">41556505</span><span
+                                    class="esf-nombre">Servicio de Vigilancia</span><span class="esf-valor"
+                                    style="color:var(--green)">$2,939,829,010</span></div>
+                            <div class="esf-row"><span class="esf-cuenta">41556510</span><span class="esf-nombre">Ventas
+                                    Gravadas (AIU)</span><span class="esf-valor" style="color:var(--green)">— </span>
+                            </div>
+                            <div class="esf-row"><span class="esf-cuenta">41750505</span><span
+                                    class="esf-nombre">(Devolución en Ventas)</span><span class="esf-valor"
+                                    style="color:var(--red)">— </span></div>
+                            <div class="esf-subtotal-row"><span class="esf-cuenta"></span><span class="esf-nombre">Total
+                                    ingresos netos</span><span class="esf-valor"
+                                    style="color:var(--green)">$2,939,829,010</span></div>
+                        </div>
+                        <div class="esf-section">
+                            <div class="esf-section-title">Costo de ventas</div>
+                            <div class="esf-row"><span class="esf-cuenta">72050605</span><span
+                                    class="esf-nombre">Sueldos</span><span class="esf-valor"
+                                    style="color:var(--red)">$2,180,450,000</span></div>
+                            <div class="esf-row"><span class="esf-cuenta">72051510</span><span
+                                    class="esf-nombre">Recargo Nocturno</span><span class="esf-valor"
+                                    style="color:var(--red)">$134,520,000</span></div>
+                            <div class="esf-row"><span class="esf-cuenta">72</span><span class="esf-nombre">Seguridad
+                                    Social y Parafiscales</span><span class="esf-valor"
+                                    style="color:var(--red)">$210,340,000</span></div>
+                            <div class="esf-subtotal-row"><span class="esf-cuenta"></span><span class="esf-nombre">Total
+                                    costo de ventas</span><span class="esf-valor"
+                                    style="color:var(--red)">$2,525,310,000</span></div>
+                        </div>
+                        <div class="esf-section">
+                            <div class="esf-section-title">Gastos operacionales</div>
+                            <div class="esf-row"><span class="esf-cuenta">51</span><span class="esf-nombre">Gastos de
+                                    Administración</span><span class="esf-valor"
+                                    style="color:var(--red)">$78,420,000</span></div>
+                            <div class="esf-row"><span class="esf-cuenta">52</span><span class="esf-nombre">Gastos de
+                                    Ventas</span><span class="esf-valor" style="color:var(--red)">$12,340,000</span>
+                            </div>
+                        </div>
+                        <div class="esf-total-row"><span class="esf-cuenta"></span><span class="esf-nombre">UTILIDAD
+                                OPERACIONAL</span><span class="esf-valor" style="color:var(--green)">$323,759,010</span>
+                        </div>
+                        <div class="esf-total-row"><span class="esf-cuenta"></span><span class="esf-nombre">RESULTADO
+                                NETO</span><span class="esf-valor"
+                                style="color:var(--green);font-size:18px">$286,757,596</span></div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:16px">
+                        <div class="card">
+                            <div class="card-title"><span class="card-title-text">Margen de utilidad</span></div>
+                            <div style="text-align:center;padding:20px 0">
+                                <div style="font-size:48px;font-family:var(--mono);font-weight:500;color:var(--green)">
+                                    9.75%</div>
+                                <div style="font-size:13px;color:var(--text3);margin-top:6px">Sobre ingresos totales
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title"><span class="card-title-text">Estructura de costos</span></div>
+                            <div class="comp-bars">
+                                <div class="comp-row">
+                                    <div class="comp-label" style="font-size:11px">Costo de ventas</div>
+                                    <div class="comp-bar-wrap">
+                                        <div class="comp-bar-fill" style="width:85%;background:var(--red)"><span
+                                                class="comp-val">85.9%</span></div>
+                                    </div>
+                                </div>
+                                <div class="comp-row">
+                                    <div class="comp-label" style="font-size:11px">Gastos admin</div>
+                                    <div class="comp-bar-wrap">
+                                        <div class="comp-bar-fill" style="width:2.7%;background:var(--amber)"><span
+                                                class="comp-val"></span></div>
+                                    </div>
+                                </div>
+                                <div class="comp-row">
+                                    <div class="comp-label" style="font-size:11px">Utilidad</div>
+                                    <div class="comp-bar-wrap">
+                                        <div class="comp-bar-fill" style="width:9.75%;background:var(--green)"><span
+                                                class="comp-val">9.75%</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== BALANCE ===== -->
+            <div class="page" id="page-balance">
+                <div class="card" style="margin-bottom:20px">
+                    <div class="card-title"><span class="card-title-text">Balance General · Cuentas
+                            principales</span><span style="font-size:11px;color:var(--text3)">Enero 2026 · 1.056
+                            movimientos</span></div>
+                    <div class="scrollable" id="balance-table">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== CENTROS DE COSTO ===== -->
+            <div class="page" id="page-centros">
+                <div class="cc-grid" id="cc-cards"></div>
+                <div class="card" id="cc-detail">
+                    <div class="card-title"><span class="card-title-text" id="cc-detail-title">Selecciona un centro de
+                            costo</span></div>
+                    <div id="cc-detail-content">
+                        <div style="text-align:center;padding:40px;color:var(--text3);font-size:14px">
+                            Haz clic en un centro de costo arriba para ver su detalle
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== INDICADORES ===== -->
+            <div class="page" id="page-indicadores">
+                <div class="dash-grid">
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Indicadores de liquidez</span></div>
+                        <table class="ind-table">
+                            <thead>
+                                <tr>
+                                    <th>Indicador</th>
+                                    <th>Valor</th>
+                                    <th>Referencia</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="ind-name">Razón corriente</td>
+                                    <td class="ind-val">3.37</td>
+                                    <td class="ind-val" style="color:var(--text3)">≥ 1.0</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind-name">Prueba ácida</td>
+                                    <td class="ind-val">3.37</td>
+                                    <td class="ind-val" style="color:var(--text3)">≥ 0.8</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind-name">Capital de trabajo</td>
+                                    <td class="ind-val">$525M</td>
+                                    <td class="ind-val" style="color:var(--text3)">Positivo</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Indicadores de endeudamiento</span></div>
+                        <table class="ind-table">
+                            <thead>
+                                <tr>
+                                    <th>Indicador</th>
+                                    <th>Valor</th>
+                                    <th>Referencia</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="ind-name">Endeudamiento total</td>
+                                    <td class="ind-val">27.7%</td>
+                                    <td class="ind-val" style="color:var(--text3)">≤ 60%</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind-name">Concentración CP</td>
+                                    <td class="ind-val">58.8%</td>
+                                    <td class="ind-val" style="color:var(--text3)">≤ 70%</td>
+                                    <td><span class="ind-status ok">Normal</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind-name">Apalancamiento</td>
+                                    <td class="ind-val">0.42x</td>
+                                    <td class="ind-val" style="color:var(--text3)">≤ 1.5x</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Indicadores de rentabilidad</span></div>
+                        <table class="ind-table">
+                            <thead>
+                                <tr>
+                                    <th>Indicador</th>
+                                    <th>Valor</th>
+                                    <th>Referencia</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="ind-name">Margen bruto</td>
+                                    <td class="ind-val">14.1%</td>
+                                    <td class="ind-val" style="color:var(--text3)">≥ 10%</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind-name">Margen neto</td>
+                                    <td class="ind-val">9.75%</td>
+                                    <td class="ind-val" style="color:var(--text3)">≥ 5%</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind-name">ROA</td>
+                                    <td class="ind-val">21.1%</td>
+                                    <td class="ind-val" style="color:var(--text3)">≥ 5%</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind-name">ROE</td>
+                                    <td class="ind-val">32.2%</td>
+                                    <td class="ind-val" style="color:var(--text3)">≥ 10%</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Indicadores de actividad</span></div>
+                        <table class="ind-table">
+                            <thead>
+                                <tr>
+                                    <th>Indicador</th>
+                                    <th>Valor</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="ind-name">Rotación cuentas x cobrar</td>
+                                    <td class="ind-val">2.6x</td>
+                                    <td><span class="ind-status warn">Revisar</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind-name">Días de cobro</td>
+                                    <td class="ind-val">138 días</td>
+                                    <td><span class="ind-status warn">Alto</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ind-name">Rotación de activos</td>
+                                    <td class="ind-val">2.16x</td>
+                                    <td><span class="ind-status ok">Óptimo</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== COMPARATIVO ===== -->
+            <div class="page" id="page-comparativo">
+                <div class="month-grid" id="month-grid"></div>
+                <div class="card">
+                    <div class="card-title"><span class="card-title-text">Evolución mensual · Ingresos vs
+                            Costos</span><span style="font-size:11px;color:var(--text3)">2026 (datos reales disponibles:
+                            Enero)</span></div>
+                    <div style="padding:10px 0" id="comp-chart"></div>
+                </div>
+                <div class="dash-grid" style="margin-top:20px">
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Variación activos · Mes a mes</span></div>
+                        <div id="comp-activos"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Resultado del periodo · Acumulado
+                                2026</span></div>
+                        <div id="comp-resultado"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== REPORTE EJECUTIVO PARA CLIENTE ===== -->
+            <div class="page" id="page-reporte-cliente">
+
+                <!-- Encabezado del reporte -->
+                <div class="rpt-header">
+                    <div class="rpt-header-left">
+                        <div class="rpt-logo-mark">Conta<span>Flow</span></div>
+                        <div class="rpt-empresa-info">
+                            <div class="rpt-empresa-nombre" id="rpt-empresa-nombre">Gecko Seguridad Limitada</div>
+                            <div class="rpt-empresa-meta" id="rpt-empresa-meta">NIT 901.482.914-2 &nbsp;·&nbsp; Período:
+                                Enero 2026 &nbsp;·&nbsp; Generado por: Carlos Reyes, Contador</div>
+                        </div>
+                    </div>
+                    <div class="rpt-header-actions">
+                        <button class="rpt-btn-sec" onclick="abrirModoPresenta()">▶ Presentar</button>
+                        <button class="rpt-btn-pri" onclick="showExportMsg()">↓ Exportar PDF</button>
+                    </div>
+                </div>
+
+                <!-- KPIs ejecutivos -->
+                <div class="rpt-kpi-row" id="rpt-kpis"></div>
+
+                <!-- Gráficos: evolución + estructura -->
+                <div class="rpt-grid-2" style="margin-bottom:20px">
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Evolución ingresos vs costos</span><span
+                                style="font-size:11px;color:var(--text3)">Ene–Dic 2026</span></div>
+                        <canvas id="chart-evolucion" height="160"></canvas>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Estructura financiera</span></div>
+                        <canvas id="chart-estructura" height="160"></canvas>
+                    </div>
+                </div>
+
+                <!-- Indicadores con semaforización -->
+                <div class="card" style="margin-bottom:20px">
+                    <div class="card-title"><span class="card-title-text">Panel de indicadores financieros</span><span
+                            style="font-size:12px;color:var(--text3)">Semáforo de salud financiera</span></div>
+                    <div class="semaforo-grid" id="semaforo-grid"></div>
+                </div>
+
+                <!-- Centros de costo + ESF/ERI resumidos -->
+                <div class="rpt-grid-2" style="margin-bottom:20px">
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Centros de costo · Participación</span>
+                        </div>
+                        <div id="rpt-cc-chart" style="padding-top:4px"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span class="card-title-text">Estado de resultados resumido</span></div>
+                        <div id="rpt-eri-resumen"></div>
+                    </div>
+                </div>
+
+                <!-- Balance resumido -->
+                <div class="card" style="margin-bottom:20px">
+                    <div class="card-title"><span class="card-title-text">Situación financiera · Resumen
+                            ejecutivo</span><span style="font-size:11px;color:var(--text3)">Corte 31 Enero 2026</span>
+                    </div>
+                    <div class="rpt-balance-cols" id="rpt-balance-cols"></div>
+                </div>
+
+                <!-- Nota contable -->
+                <div class="rpt-nota">
+                    <span style="font-size:13px;color:var(--text3)">Las notas adjuntas son parte integral de los estados
+                        financieros. &nbsp;·&nbsp; </span>
+                    <span style="font-size:13px;color:var(--text2)">Fernando Quevedo Rojas, Representante Legal
+                        &nbsp;·&nbsp; Adriana Rodríguez Enciso, Contador TP 234976-T &nbsp;·&nbsp; José Luis Gómez
+                        Guzmán, Revisor Fiscal TP 106453-T</span>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+    </main>
+
+    <!-- ===== MODO PRESENTACIÓN (overlay fullscreen) ===== -->
+    <div id="presenta-overlay" style="display:none">
+        <div class="presenta-bar">
+            <div class="presenta-logo">Conta<span>Flow</span> &nbsp;<span
+                    style="font-weight:400;opacity:0.6;font-size:13px">· Modo presentación</span></div>
+            <div style="display:flex;align-items:center;gap:12px">
+                <span id="presenta-empresa-tag" style="font-size:13px;color:rgba(255,255,255,0.7)"></span>
+                <button class="presenta-close" onclick="cerrarModoPresenta()">✕ Cerrar</button>
+            </div>
+        </div>
+        <div class="presenta-slides" id="presenta-slides">
+            <!-- Slides generados por JS -->
+        </div>
+        <div class="presenta-nav">
+            <button class="presenta-btn" onclick="prevSlide()">← Anterior</button>
+            <span id="presenta-counter" style="font-size:13px;color:rgba(255,255,255,0.5);font-family:var(--mono)">1 /
+                5</span>
+            <button class="presenta-btn" onclick="nextSlide()">Siguiente →</button>
+        </div>
+    </div>
+
+    <script>
+        // ======== DATA ========
+        const companies = [
+            {
+                name: 'Gecko Seguridad Ltda.', nit: '901.482.914-2',
+                activo: 1359.9, ingresos: 2939.8, resultado: 286.8, patrimonio: 890.8,
+                centros: [
+                    { cod: '101', name: 'Administrativo', ing: 45.2, color: '#4f9eff' },
+                    { cod: '102', name: 'Operaciones', ing: 2180.4, color: '#34d399' },
+                    { cod: '103', name: 'TBS Operativo', ing: 320.1, color: '#a78bfa' },
+                    { cod: '104', name: 'Monitoreo-EMSS', ing: 218.7, color: '#fbbf24' },
+                    { cod: '105', name: 'Escoltas VIP-VFM', ing: 175.4, color: '#f87171' },
+                ]
+            },
+            {
+                name: 'Constructora Andina S.A.S.', nit: '800.234.567-1',
+                activo: 4820, ingresos: 1250, resultado: 95.4, patrimonio: 3200,
+                centros: [
+                    { cod: '201', name: 'Obras Civiles', ing: 780.2, color: '#4f9eff' },
+                    { cod: '202', name: 'Diseño y Planos', ing: 210.5, color: '#34d399' },
+                    { cod: '203', name: 'Administración', ing: 259.3, color: '#fbbf24' },
+                ]
+            },
+            {
+                name: 'Logística del Norte S.A.S.', nit: '900.876.543-3',
+                activo: 890, ingresos: 650, resultado: 48.2, patrimonio: 560,
+                centros: [
+                    { cod: '301', name: 'Transporte', ing: 380.1, color: '#4f9eff' },
+                    { cod: '302', name: 'Almacenamiento', ing: 142.3, color: '#34d399' },
+                    { cod: '303', name: 'Distribución', ing: 98.7, color: '#a78bfa' },
+                    { cod: '304', name: 'Administración', ing: 28.9, color: '#fbbf24' },
+                ]
+            }
+        ];
+        let currentCompany = 0;
+        let currentCCIndex = -1;
+
+        // ======== NAVIGATION ========
+        function navigate(page, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            if (el) el.classList.add('active');
+            const titles = {
+                dashboard: 'Dashboard general', empresas: 'Mis empresas', carga: 'Cargar datos',
+                esf: 'Estado de situación financiera', eri: 'Estado de resultados',
+                balance: 'Balance general', centros: 'Centros de costo',
+                indicadores: 'Indicadores financieros', comparativo: 'Comparativo mensual'
+            };
+            document.getElementById('page-title').textContent = titles[page] || page;
+
+            if (page === 'centros') renderCentros();
+            if (page === 'balance') renderBalance();
+            if (page === 'comparativo') renderComparativo();
+            if (page === 'dashboard') renderDashboard();
+        }
+
+        // ======== COMPANY SELECTOR ========
+        function toggleDropdown() {
+            document.getElementById('company-dropdown').classList.toggle('open');
+        }
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.company-selector')) {
+                document.getElementById('company-dropdown').classList.remove('open');
+            }
+        });
+        function selectCompany(idx, e) {
+            e.stopPropagation();
+            currentCompany = idx;
+            const c = companies[idx];
+            document.getElementById('cs-name').textContent = c.name.replace(' Ltda.', '').replace(' S.A.S.', '');
+            document.getElementById('cs-nit').textContent = 'NIT ' + c.nit;
+            document.querySelectorAll('.cd-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+            document.getElementById('company-dropdown').classList.remove('open');
+            renderDashboard();
+        }
+        function selectCompanyFull(idx) {
+            selectCompany(idx, { stopPropagation: () => { } });
+            navigate('dashboard', document.querySelector('.nav-item'));
+            document.querySelector('.nav-item').classList.add('active');
+        }
+
+        // ======== DASHBOARD RENDER ========
+        function fmt(n) {
+            if (n >= 1000) return '$' + (n / 1000).toFixed(1) + 'B';
+            if (n >= 1) return '$' + n.toFixed(1) + 'M';
+            return '$' + (n * 1000).toFixed(0) + 'K';
+        }
+        function renderDashboard() {
+            const c = companies[currentCompany];
+            document.getElementById('kpi-activo-val').textContent = fmt(c.activo);
+            document.getElementById('kpi-ingresos-val').textContent = fmt(c.ingresos);
+            document.getElementById('kpi-resultado-val').textContent = fmt(c.resultado);
+            document.getElementById('kpi-patrimonio-val').textContent = fmt(c.patrimonio);
+
+            // Bar chart centros
+            const maxIng = Math.max(...c.centros.map(x => x.ing));
+            const barContainer = document.getElementById('bar-cc');
+            barContainer.innerHTML = '';
+            c.centros.forEach(cc => {
+                const pct = (cc.ing / maxIng * 100);
+                const g = document.createElement('div');
+                g.className = 'bar-group';
+                g.innerHTML = `
+      <div class="bar-wrap">
+        <div class="bar" style="height:${pct}%;background:${cc.color};opacity:0.85" title="${cc.name}: ${fmt(cc.ing)}"></div>
+      </div>
+      <div class="bar-val">${fmt(cc.ing)}</div>
+      <div class="bar-label">${cc.cod}</div>
+    `;
+                barContainer.appendChild(g);
+            });
+
+            // Pie activos (simplified)
+            const pieData = [
+                { name: 'Activo corriente', pct: Math.round(c.activo * 0.549 / c.activo * 100), color: 'var(--accent)' },
+                { name: 'Propiedad planta equipo', pct: Math.round(c.activo * 0.381 / c.activo * 100), color: 'var(--purple)' },
+                { name: 'Otros activos', pct: 100 - Math.round(c.activo * 0.549 / c.activo * 100) - Math.round(c.activo * 0.381 / c.activo * 100), color: 'var(--green)' },
+            ];
+            let startAngle = -Math.PI / 2;
+            let paths = '';
+            pieData.forEach(item => {
+                const angle = (item.pct / 100) * 2 * Math.PI;
+                const x1 = 60 + 50 * Math.cos(startAngle);
+                const y1 = 60 + 50 * Math.sin(startAngle);
+                const x2 = 60 + 50 * Math.cos(startAngle + angle);
+                const y2 = 60 + 50 * Math.sin(startAngle + angle);
+                const large = angle > Math.PI ? 1 : 0;
+                paths += `<path d="M60,60 L${x1},${y1} A50,50 0 ${large},1 ${x2},${y2} Z" fill="${item.color}" opacity="0.85"/>`;
+                startAngle += angle;
+            });
+            document.getElementById('pie-activos').innerHTML = `
+    <svg class="pie-svg" width="120" height="120" viewBox="0 0 120 120">${paths}<circle cx="60" cy="60" r="28" fill="var(--surface)"/></svg>
+    <div class="pie-legend">${pieData.map(d => `<div class="pie-item"><div class="pie-dot" style="background:${d.color}"></div><div class="pie-name">${d.name}</div><div class="pie-pct">${d.pct}%</div></div>`).join('')}</div>
+  `;
+
+            // Mini indicators
+            const margin = (c.resultado / c.ingresos * 100).toFixed(1);
+            const rc = (c.activo * 0.549 / (c.activo * 0.163)).toFixed(2);
+            document.getElementById('ind-mini').innerHTML = `
+    <thead><tr><th>Indicador</th><th>Valor</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td class="ind-name">Margen neto</td><td class="ind-val">${margin}%</td><td><span class="ind-status ok">Óptimo</span></td></tr>
+      <tr><td class="ind-name">Razón corriente</td><td class="ind-val">${rc}</td><td><span class="ind-status ok">Óptimo</span></td></tr>
+      <tr><td class="ind-name">Endeudamiento</td><td class="ind-val">${(100 - (c.patrimonio / c.activo * 100)).toFixed(1)}%</td><td><span class="ind-status ok">Normal</span></td></tr>
+      <tr><td class="ind-name">Días de cobro</td><td class="ind-val">138 días</td><td><span class="ind-status warn">Revisar</span></td></tr>
+    </tbody>
+  `;
+
+            // Alerts
+            document.getElementById('alerts-list').innerHTML = `
+    <div class="alert-item info"><div class="alert-icon">📊</div><div><div class="alert-msg"><strong>01_ENERO.xlsx</strong> procesado exitosamente. 1.056 registros importados.</div><div class="alert-time">Hoy, 10:32 AM</div></div></div>
+    <div class="alert-item warn"><div class="alert-icon">⚠</div><div><div class="alert-msg">Días de cobro en <strong>138 días</strong>. Revisar cartera de deudores comerciales.</div><div class="alert-time">Análisis automático</div></div></div>
+    <div class="alert-item ok"><div class="alert-icon">✓</div><div><div class="alert-msg">Indicadores de liquidez y endeudamiento en rangos <strong>óptimos</strong>.</div><div class="alert-time">Análisis automático</div></div></div>
+  `;
+        }
+
+        // ======== CENTROS DE COSTO ========
+        function renderCentros() {
+            const c = companies[currentCompany];
+            const grid = document.getElementById('cc-cards');
+            grid.innerHTML = '';
+            c.centros.forEach((cc, i) => {
+                const div = document.createElement('div');
+                div.className = 'cc-card';
+                div.onclick = () => showCCDetail(i);
+                div.innerHTML = `
+      <div class="cc-code">${cc.cod}</div>
+      <div class="cc-name">${cc.name}</div>
+      <div class="cc-ing">${fmt(cc.ing)}</div>
+      <div class="cc-ing-label">Ingresos enero</div>
+    `;
+                grid.appendChild(div);
+            });
+        }
+        function showCCDetail(idx) {
+            const c = companies[currentCompany];
+            const cc = c.centros[idx];
+            document.querySelectorAll('.cc-card').forEach((el, i) => el.classList.toggle('active', i === idx));
+            document.getElementById('cc-detail-title').textContent = `Centro ${cc.cod} — ${cc.name}`;
+            document.getElementById('cc-detail-content').innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:16px">
+      <div class="kpi-card"><div class="kpi-label">Ingresos</div><div class="kpi-value green">${fmt(cc.ing)}</div><div class="kpi-accent-bar" style="background:${cc.color}"></div></div>
+      <div class="kpi-card"><div class="kpi-label">% del total</div><div class="kpi-value">${(cc.ing / c.centros.reduce((a, x) => a + x.ing, 0) * 100).toFixed(1)}%</div><div class="kpi-accent-bar" style="background:${cc.color}"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Saldo neto</div><div class="kpi-value">${fmt(cc.ing * 0.12)}</div><div class="kpi-accent-bar" style="background:${cc.color}"></div></div>
+      <div class="kpi-card"><div class="kpi-label">Movimientos</div><div class="kpi-value">${Math.round(cc.ing * 0.8 + 50)}</div><div class="kpi-accent-bar" style="background:${cc.color}"></div></div>
+    </div>
+    <div style="font-size:12px;color:var(--text3);padding:8px 0">Las cuentas detalladas de este centro aparecerán aquí una vez se conecte al balance completo.</div>
+  `;
+        }
+
+        // ======== BALANCE TABLE ========
+        const balanceCuentas = [
+            { cuenta: '1', nombre: 'ACTIVO', nivel: 0, debito: 1373229900, credito: 382439730, saldo: 1359929837 },
+            { cuenta: '11', nombre: 'EFECTIVO', nivel: 1, debito: 181131858, credito: 191452541, saldo: 41711074 },
+            { cuenta: '1105', nombre: 'CAJA', nivel: 2, debito: 2184117, credito: 2192517, saldo: 585788 },
+            { cuenta: '1110', nombre: 'BANCOS Y CORPORACIONES', nivel: 2, debito: 178947741, credito: 189260024, saldo: 41125286 },
+            { cuenta: '12', nombre: 'INVERSIONES', nivel: 1, debito: 0, credito: 0, saldo: 23070852 },
+            { cuenta: '13', nombre: 'DEUDORES', nivel: 1, debito: 9205614, credito: 1100000, saldo: 681728858 },
+            { cuenta: '1305', nombre: 'CLIENTES NACIONALES', nivel: 2, debito: 0, credito: 0, saldo: 561779783 },
+            { cuenta: '15', nombre: 'PROPIEDADES PLANTA Y EQUIPO', nivel: 1, debito: 0, credito: 0, saldo: 613178617 },
+            { cuenta: '2', nombre: 'PASIVO', nivel: 0, debito: 382439730, credito: 373229900, saldo: 376743079 },
+            { cuenta: '21', nombre: 'OBLIGACIONES FINANCIERAS', nivel: 1, debito: 3000000, credito: 3000000, saldo: 38854967 },
+            { cuenta: '22', nombre: 'PROVEEDORES NACIONALES', nivel: 1, debito: 0, credito: 0, saldo: 8639 },
+            { cuenta: '23', nombre: 'CUENTAS POR PAGAR', nivel: 1, debito: 1245678, credito: 2340000, saldo: 40321681 },
+            { cuenta: '24', nombre: 'IMPUESTOS Y GRAVAMENES', nivel: 1, debito: 0, credito: 0, saldo: 72774869 },
+            { cuenta: '25', nombre: 'OBLIGACIONES LABORALES', nivel: 1, debito: 0, credito: 0, saldo: 58872185 },
+            { cuenta: '28', nombre: 'OTROS PASIVOS', nivel: 1, debito: 0, credito: 0, saldo: 155077270 },
+            { cuenta: '3', nombre: 'PATRIMONIO', nivel: 0, debito: 0, credito: 0, saldo: 890820155 },
+            { cuenta: '31', nombre: 'CAPITAL SOCIAL', nivel: 1, debito: 0, credito: 0, saldo: 600000000 },
+            { cuenta: '33', nombre: 'RESERVAS', nivel: 1, debito: 0, credito: 0, saldo: 29082015 },
+            { cuenta: '36', nombre: 'RESULTADOS DEL EJERCICIO', nivel: 1, debito: 0, credito: 0, saldo: 286757595 },
+            { cuenta: '4', nombre: 'INGRESOS', nivel: 0, debito: 0, credito: 2939829010, saldo: 2939829010 },
+            { cuenta: '41', nombre: 'OPERACIONALES', nivel: 1, debito: 0, credito: 2939829010, saldo: 2939829010 },
+            { cuenta: '7', nombre: 'COSTO DE PRODUCCIÓN', nivel: 0, debito: 2525310000, credito: 0, saldo: 2525310000 },
+            { cuenta: '72', nombre: 'MANO DE OBRA DIRECTA', nivel: 1, debito: 2525310000, credito: 0, saldo: 2525310000 },
+            { cuenta: '5', nombre: 'GASTOS', nivel: 0, debito: 90760000, credito: 0, saldo: 90760000 },
+            { cuenta: '51', nombre: 'OPERACIONALES DE ADMINISTRACIÓN', nivel: 1, debito: 78420000, credito: 0, saldo: 78420000 },
+            { cuenta: '52', nombre: 'OPERACIONALES DE VENTAS', nivel: 1, debito: 12340000, credito: 0, saldo: 12340000 },
+        ];
+        function fmtCOP(n) {
+            if (!n) return '—';
+            return '$' + Math.abs(n).toLocaleString('es-CO');
+        }
+        function renderBalance() {
+            const t = document.getElementById('balance-table');
+            t.innerHTML = `<table class="ind-table" style="width:100%">
+    <thead><tr>
+      <th style="width:80px">Cuenta</th>
+      <th>Nombre</th>
+      <th style="text-align:right">Débito</th>
+      <th style="text-align:right">Crédito</th>
+      <th style="text-align:right">Saldo</th>
+    </tr></thead>
+    <tbody>${balanceCuentas.map(r => `
+      <tr style="${r.nivel === 0 ? 'background:rgba(79,158,255,0.05)' : ''}">
+        <td class="ind-val" style="font-size:12px;${r.nivel === 0 ? 'color:var(--accent)' : ''}">${r.cuenta}</td>
+        <td class="ind-name" style="${r.nivel === 0 ? 'font-weight:600;color:var(--text)' : ''}padding-left:${r.nivel * 16}px">${r.nombre}</td>
+        <td style="text-align:right;font-size:12px;font-family:var(--mono);color:var(--text2)">${fmtCOP(r.debito)}</td>
+        <td style="text-align:right;font-size:12px;font-family:var(--mono);color:var(--text2)">${fmtCOP(r.credito)}</td>
+        <td style="text-align:right;font-size:13px;font-family:var(--mono);color:${r.nivel === 0 ? 'var(--accent)' : 'var(--text)'}">${fmtCOP(r.saldo)}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+        }
+
+        // ======== COMPARATIVO ========
+        const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        function renderComparativo() {
+            const mg = document.getElementById('month-grid');
+            mg.innerHTML = months.map((m, i) => `
+    <div class="month-btn ${i === 0 ? 'active has-data' : i < 3 ? 'has-data' : ''}" onclick="selectMonth(this,${i})">${m} 2026</div>
+  `).join('');
+
+            const ingData = [2939.8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            const costoData = [2652.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            document.getElementById('comp-chart').innerHTML = `
+    <div class="bar-chart" style="height:160px">
+      ${months.map((m, i) => `
+        <div class="bar-group">
+          <div class="bar-wrap" style="gap:2px;align-items:flex-end;display:flex">
+            <div class="bar" style="flex:1;height:${ingData[i] ? ingData[i] / 2939.8 * 100 : 0}%;background:var(--green);opacity:${ingData[i] ? 0.85 : 0.2}"></div>
+            <div class="bar" style="flex:1;height:${costoData[i] ? costoData[i] / 2939.8 * 100 : 0}%;background:var(--red);opacity:${costoData[i] ? 0.7 : 0.15}"></div>
+          </div>
+          <div class="bar-label">${m}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="display:flex;gap:16px;margin-top:10px;justify-content:center">
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:10px;height:10px;background:var(--green);border-radius:2px"></div><span style="font-size:11px;color:var(--text3)">Ingresos</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><div style="width:10px;height:10px;background:var(--red);border-radius:2px"></div><span style="font-size:11px;color:var(--text3)">Costos</span></div>
+    </div>
+  `;
+
+            document.getElementById('comp-activos').innerHTML = `
+    <div class="comp-bars">
+      ${['$1.360M', '—', '—', '—'].map((v, i) => `
+        <div class="comp-row">
+          <div class="comp-label">${months[i]} 2026</div>
+          <div class="comp-bar-wrap"><div class="comp-bar-fill" style="width:${i === 0 ? 60 : 5}%;background:${i === 0 ? 'var(--accent)' : 'var(--border2)'}"><span class="comp-val">${v}</span></div></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+            document.getElementById('comp-resultado').innerHTML = `
+    <div style="text-align:center;padding:24px">
+      <div style="font-size:36px;font-family:var(--mono);color:var(--green)">$286.8M</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:6px">Acumulado Enero 2026</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px">Próximos meses disponibles al cargar archivos</div>
+    </div>
+  `;
+        }
+        function selectMonth(el, idx) {
+            document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // ======== TABS ========
+        function switchTab(el, targetId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            ['esf-activos', 'esf-pasivos', 'esf-patrimonio'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = id === targetId ? 'block' : 'none';
+            });
+        }
+
+        // ======== UPLOAD SIMULATE ========
+        function simulateUpload() {
+            const list = document.getElementById('uploads-list');
+            const item = document.createElement('div');
+            item.className = 'upload-item';
+            item.style.opacity = '0';
+            item.style.transition = 'opacity 0.3s';
+            item.innerHTML = `
+    <div class="upload-file-icon">📊</div>
+    <div class="upload-info">
+      <div class="upload-filename">02_FEBRERO.xlsx</div>
+      <div class="upload-meta">${companies[currentCompany].name} · Procesando...</div>
+    </div>
+    <div class="upload-status pending">Procesando...</div>
+  `;
+            list.appendChild(item);
+            setTimeout(() => item.style.opacity = '1', 50);
+            setTimeout(() => {
+                item.querySelector('.upload-status').className = 'upload-status processed';
+                item.querySelector('.upload-status').textContent = 'Procesado';
+                item.querySelector('.upload-meta').textContent = companies[currentCompany].name + ' · Cargado ahora · 1.021 registros procesados';
+            }, 2000);
+        }
+
+        // ======== EXPORT MSG ========
+        function showExportMsg() {
+            alert('📄 En la versión final podrás exportar ESF, ERI, Indicadores y Balance en PDF con firma digital.');
+        }
+        function toggleMonths() {
+            navigate('comparativo', null);
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        }
+
+        // ======== REPORTE EJECUTIVO ========
+        function renderReporteCliente() {
+            const c = companies[currentCompany];
+            document.getElementById('rpt-empresa-nombre').textContent = c.name;
+            document.getElementById('rpt-empresa-meta').textContent = `NIT ${c.nit} · Período: Enero 2026 · Generado por: Carlos Reyes, Contador`;
+
+            // KPIs ejecutivos
+            const kpis = [
+                { label: 'Total activos', val: fmt(c.activo), sub: 'Corriente + No corriente', color: '#1d4ed8', icon: '▲' },
+                { label: 'Ingresos operacionales', val: fmt(c.ingresos), sub: 'Servicios del período', color: '#16a34a', icon: '▲' },
+                { label: 'Utilidad neta', val: fmt(c.resultado), sub: `Margen ${(c.resultado / c.ingresos * 100).toFixed(1)}%`, color: '#16a34a', icon: '▲' },
+                { label: 'Patrimonio', val: fmt(c.patrimonio), sub: 'Capital + Reservas', color: '#7c3aed', icon: '▲' },
+                { label: 'Endeudamiento', val: `${(100 - c.patrimonio / c.activo * 100).toFixed(1)}%`, sub: 'Sobre activos totales', color: '#d97706', icon: '—' },
+                { label: 'Razón corriente', val: '3.37', sub: 'Liquidez operacional', color: '#16a34a', icon: '▲' },
+            ];
+            document.getElementById('rpt-kpis').innerHTML = kpis.map(k => `
+    <div class="rpt-kpi-card">
+      <div class="rpt-kpi-label">${k.label}</div>
+      <div class="rpt-kpi-val" style="color:${k.color}">${k.val}</div>
+      <div class="rpt-kpi-sub">${k.sub}</div>
+      <div class="rpt-kpi-bar" style="background:${k.color}"></div>
+    </div>
+  `).join('');
+
+            // Semáforo indicadores
+            const indicadores = [
+                { cat: 'Liquidez', nombre: 'Razón corriente', val: '3.37', ref: '≥ 1.0', estado: 'ok', desc: 'Capacidad para cubrir obligaciones a corto plazo' },
+                { cat: 'Liquidez', nombre: 'Prueba ácida', val: '3.37', ref: '≥ 0.8', estado: 'ok', desc: 'Liquidez inmediata sin inventarios' },
+                { cat: 'Liquidez', nombre: 'Capital de trabajo', val: '$525M', ref: 'Positivo', estado: 'ok', desc: 'Recursos disponibles para operación diaria' },
+                { cat: 'Endeudamiento', nombre: 'Endeudamiento total', val: `${(100 - c.patrimonio / c.activo * 100).toFixed(1)}%`, ref: '≤ 60%', estado: 'ok', desc: 'Proporción de activos financiados con deuda' },
+                { cat: 'Endeudamiento', nombre: 'Apalancamiento', val: '0.42x', ref: '≤ 1.5x', estado: 'ok', desc: 'Relación deuda sobre patrimonio' },
+                { cat: 'Rentabilidad', nombre: 'Margen bruto', val: '14.1%', ref: '≥ 10%', estado: 'ok', desc: 'Rentabilidad sobre ventas brutas' },
+                { cat: 'Rentabilidad', nombre: 'Margen neto', val: `${(c.resultado / c.ingresos * 100).toFixed(1)}%`, ref: '≥ 5%', estado: 'ok', desc: 'Utilidad final sobre ingresos' },
+                { cat: 'Rentabilidad', nombre: 'ROE', val: '32.2%', ref: '≥ 10%', estado: 'ok', desc: 'Retorno sobre el patrimonio' },
+                { cat: 'Actividad', nombre: 'Días de cobro', val: '138 días', ref: '≤ 60 días', estado: 'warn', desc: 'Tiempo promedio de recaudo de cartera' },
+                { cat: 'Actividad', nombre: 'Rotación de activos', val: '2.16x', ref: '≥ 1.0x', estado: 'ok', desc: 'Eficiencia en uso de los activos' },
+            ];
+            const cats = [...new Set(indicadores.map(i => i.cat))];
+            document.getElementById('semaforo-grid').innerHTML = cats.map(cat => `
+    <div class="semaforo-cat">
+      <div class="semaforo-cat-title">${cat}</div>
+      ${indicadores.filter(i => i.cat === cat).map(i => `
+        <div class="semaforo-row">
+          <div class="semaforo-dot ${i.estado}"></div>
+          <div class="semaforo-nombre">${i.nombre}</div>
+          <div class="semaforo-val">${i.val}</div>
+          <div class="semaforo-ref">ref: ${i.ref}</div>
+          <div class="semaforo-desc">${i.desc}</div>
+          <span class="ind-status ${i.estado}" style="font-size:10px">${i.estado === 'ok' ? 'Óptimo' : i.estado === 'warn' ? 'Revisar' : 'Crítico'}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+            // Centros de costo barras horizontales
+            const totalIng = c.centros.reduce((a, x) => a + x.ing, 0);
+            document.getElementById('rpt-cc-chart').innerHTML = `<div class="comp-bars">
+    ${c.centros.map(cc => `
+      <div class="comp-row">
+        <div class="comp-label" style="font-size:11px;width:120px">${cc.name}</div>
+        <div class="comp-bar-wrap">
+          <div class="comp-bar-fill" style="width:${(cc.ing / totalIng * 100).toFixed(0)}%;background:${cc.color}">
+            <span class="comp-val">${fmt(cc.ing)}</span>
+          </div>
+        </div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--text3);min-width:38px;text-align:right">${(cc.ing / totalIng * 100).toFixed(1)}%</div>
+      </div>
+    `).join('')}
+  </div>`;
+
+            // ERI resumido
+            const margen = (c.resultado / c.ingresos * 100).toFixed(1);
+            document.getElementById('rpt-eri-resumen').innerHTML = `
+    <div class="rpt-eri-row top"><span>Ingresos operacionales</span><span style="color:var(--green)">${fmt(c.ingresos)}</span></div>
+    <div class="rpt-eri-row"><span>(-) Costo de ventas</span><span style="color:var(--red)">- ${fmt(c.ingresos * 0.859)}</span></div>
+    <div class="rpt-eri-row sub"><span>Utilidad bruta</span><span>${fmt(c.ingresos * 0.141)}</span></div>
+    <div class="rpt-eri-row"><span>(-) Gastos operacionales</span><span style="color:var(--red)">- ${fmt(c.ingresos * 0.031)}</span></div>
+    <div class="rpt-eri-row sub"><span>Utilidad operacional</span><span>${fmt(c.ingresos * 0.11)}</span></div>
+    <div class="rpt-eri-row"><span>(-) Impuestos estimados</span><span style="color:var(--red)">- ${fmt(c.ingresos * 0.013)}</span></div>
+    <div class="rpt-eri-row total"><span>UTILIDAD NETA</span><span style="color:var(--green)">${fmt(c.resultado)} <small>(${margen}%)</small></span></div>
+  `;
+
+            // Balance resumido en columnas
+            document.getElementById('rpt-balance-cols').innerHTML = `
+    <div class="rpt-balance-col">
+      <div class="rpt-balance-col-title" style="color:var(--accent)">ACTIVOS</div>
+      <div class="rpt-bal-row"><span>Activo corriente</span><span>$746,751,220</span></div>
+      <div class="rpt-bal-row"><span>Efectivo y equivalentes</span><span>$41,711,075</span></div>
+      <div class="rpt-bal-row"><span>Deudores comerciales</span><span>$561,779,783</span></div>
+      <div class="rpt-bal-row sub"><span>Subtotal corriente</span><span>$746,751,220</span></div>
+      <div class="rpt-bal-row"><span>Activo no corriente</span><span></span></div>
+      <div class="rpt-bal-row"><span>Propiedades y equipos</span><span>$900,522,634</span></div>
+      <div class="rpt-bal-row"><span>(-) Depreciación acumulada</span><span style="color:var(--red)">-$287,344,017</span></div>
+      <div class="rpt-bal-row sub"><span>Subtotal no corriente</span><span>$613,178,618</span></div>
+      <div class="rpt-bal-row total"><span>TOTAL ACTIVOS</span><span style="color:var(--accent)">$1,359,929,838</span></div>
+    </div>
+    <div class="rpt-balance-col">
+      <div class="rpt-balance-col-title" style="color:var(--red)">PASIVOS</div>
+      <div class="rpt-bal-row"><span>Obligaciones financieras</span><span>$38,854,967</span></div>
+      <div class="rpt-bal-row"><span>Cuentas por pagar</span><span>$40,321,681</span></div>
+      <div class="rpt-bal-row"><span>Impuestos por pagar</span><span>$72,774,869</span></div>
+      <div class="rpt-bal-row"><span>Obligaciones laborales</span><span>$58,872,185</span></div>
+      <div class="rpt-bal-row sub"><span>Subtotal pasivo corriente</span><span>$221,665,809</span></div>
+      <div class="rpt-bal-row"><span>Otros pasivos LP</span><span>$155,077,270</span></div>
+      <div class="rpt-bal-row total"><span>TOTAL PASIVOS</span><span style="color:var(--red)">$376,743,079</span></div>
+    </div>
+    <div class="rpt-balance-col">
+      <div class="rpt-balance-col-title" style="color:var(--purple)">PATRIMONIO</div>
+      <div class="rpt-bal-row"><span>Capital social</span><span>$600,000,000</span></div>
+      <div class="rpt-bal-row"><span>Reserva legal</span><span>$29,082,015</span></div>
+      <div class="rpt-bal-row"><span>Resultado del período</span><span style="color:var(--green)">$286,757,596</span></div>
+      <div class="rpt-bal-row"><span>Resultados anteriores</span><span style="color:var(--red)">-$25,019,455</span></div>
+      <div class="rpt-bal-row total"><span>TOTAL PATRIMONIO</span><span style="color:var(--purple)">$890,820,156</span></div>
+      <div style="margin-top:16px;padding:12px;background:var(--surface2);border-radius:var(--radius-sm);border:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.8px">Verificación</div>
+        <div style="font-size:13px;font-family:var(--mono);color:var(--text2)">Pasivo + Patrimonio</div>
+        <div style="font-size:15px;font-family:var(--mono);font-weight:600;color:var(--accent);margin-top:4px">$1,267,563,235</div>
+      </div>
+    </div>
+  `;
+
+            // Gráficos Chart.js
+            requestAnimationFrame(() => {
+                renderChartEvolucion(c);
+                renderChartEstructura(c);
+            });
+        }
+
+        let chartEvo = null, chartEst = null;
+        function renderChartEvolucion(c) {
+            const ctx = document.getElementById('chart-evolucion');
+            if (!ctx) return;
+            if (chartEvo) chartEvo.destroy();
+            const ing = [c.ingresos, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            const cost = [c.ingresos * 0.859, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            const util = [c.resultado, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            chartEvo = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                    datasets: [
+                        { label: 'Ingresos', data: ing, backgroundColor: 'rgba(22,163,74,0.7)', borderRadius: 4, borderSkipped: false },
+                        { label: 'Costos', data: cost, backgroundColor: 'rgba(220,38,38,0.55)', borderRadius: 4, borderSkipped: false },
+                        { label: 'Utilidad', data: util, backgroundColor: 'rgba(29,78,216,0.8)', borderRadius: 4, borderSkipped: false },
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { font: { family: 'DM Sans', size: 11 }, color: '#4a5568', boxWidth: 10 } } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { family: 'DM Mono', size: 10 }, color: '#94a3b8' } },
+                        y: { grid: { color: '#e2e6ed' }, ticks: { font: { family: 'DM Mono', size: 10 }, color: '#94a3b8', callback: v => v ? '$' + (v / 1000).toFixed(0) + 'B' : 0 } }
+                    }
+                }
+            });
+        }
+        function renderChartEstructura(c) {
+            const ctx = document.getElementById('chart-estructura');
+            if (!ctx) return;
+            if (chartEst) chartEst.destroy();
+            chartEst = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Activo corriente', 'Prop. planta y equipo', 'Otros activos'],
+                    datasets: [{
+                        data: [746, 613, 1],
+                        backgroundColor: ['#1d4ed8', '#7c3aed', '#16a34a'],
+                        borderWidth: 0, hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '68%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'DM Sans', size: 11 }, color: '#4a5568', boxWidth: 10, padding: 10 } },
+                        tooltip: { callbacks: { label: ctx => ' $' + ctx.parsed + 'M (' + ((ctx.parsed / 1360) * 100).toFixed(1) + '%)' } }
+                    }
+                }
+            });
+        }
+
+        // ======== MODO PRESENTACIÓN ========
+        let currentSlide = 0;
+        function buildSlides() {
+            const c = companies[currentCompany];
+            return [
+                {
+                    titulo: 'Resumen ejecutivo',
+                    subtitulo: `${c.name} · Enero 2026`,
+                    tipo: 'kpis',
+                    contenido: [
+                        { label: 'Total activos', val: fmt(c.activo), color: '#1d4ed8' },
+                        { label: 'Ingresos', val: fmt(c.ingresos), color: '#16a34a' },
+                        { label: 'Utilidad neta', val: fmt(c.resultado), color: '#16a34a' },
+                        { label: 'Patrimonio', val: fmt(c.patrimonio), color: '#7c3aed' },
+                        { label: 'Endeudamiento', val: `${(100 - c.patrimonio / c.activo * 100).toFixed(1)}%`, color: '#d97706' },
+                        { label: 'Margen neto', val: `${(c.resultado / c.ingresos * 100).toFixed(1)}%`, color: '#1d4ed8' },
+                    ]
+                },
+                {
+                    titulo: 'Situación financiera',
+                    subtitulo: 'Estado de Situación Financiera · 31 Enero 2026',
+                    tipo: 'balance',
+                    contenido: {
+                        activo: '$1,359,929,838', pasivo: '$376,743,079', patrimonio: '$890,820,156',
+                        activoCte: '$746,751,220', activoNoCte: '$613,178,618', pasivoCte: '$221,665,809'
+                    }
+                },
+                {
+                    titulo: 'Estado de resultados',
+                    subtitulo: 'Enero 2026',
+                    tipo: 'eri',
+                    contenido: {
+                        ingresos: fmt(c.ingresos), costos: fmt(c.ingresos * 0.859),
+                        utilBruta: fmt(c.ingresos * 0.141), gastos: fmt(c.ingresos * 0.031),
+                        utilOp: fmt(c.ingresos * 0.11), utilNeta: fmt(c.resultado),
+                        margen: `${(c.resultado / c.ingresos * 100).toFixed(1)}%`
+                    }
+                },
+                {
+                    titulo: 'Indicadores financieros',
+                    subtitulo: 'Panel de salud financiera',
+                    tipo: 'semaforo',
+                    contenido: [
+                        { nombre: 'Razón corriente', val: '3.37', estado: 'ok' },
+                        { nombre: 'Endeudamiento total', val: `${(100 - c.patrimonio / c.activo * 100).toFixed(1)}%`, estado: 'ok' },
+                        { nombre: 'Margen neto', val: `${(c.resultado / c.ingresos * 100).toFixed(1)}%`, estado: 'ok' },
+                        { nombre: 'ROE', val: '32.2%', estado: 'ok' },
+                        { nombre: 'Días de cobro', val: '138 días', estado: 'warn' },
+                        { nombre: 'Margen bruto', val: '14.1%', estado: 'ok' },
+                        { nombre: 'Apalancamiento', val: '0.42x', estado: 'ok' },
+                        { nombre: 'Rotación activos', val: '2.16x', estado: 'ok' },
+                    ]
+                },
+                {
+                    titulo: 'Centros de costo',
+                    subtitulo: 'Participación por área · Ingresos Enero 2026',
+                    tipo: 'centros',
+                    contenido: c.centros
+                }
+            ];
+        }
+
+        function abrirModoPresenta() {
+            const c = companies[currentCompany];
+            document.getElementById('presenta-empresa-tag').textContent = c.name + ' · NIT ' + c.nit;
+            currentSlide = 0;
+            renderSlide();
+            document.getElementById('presenta-overlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        function cerrarModoPresenta() {
+            document.getElementById('presenta-overlay').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; renderSlide(); } }
+        function nextSlide() { const s = buildSlides(); if (currentSlide < s.length - 1) { currentSlide++; renderSlide(); } }
+        function renderSlide() {
+            const slides = buildSlides();
+            const s = slides[currentSlide];
+            document.getElementById('presenta-counter').textContent = `${currentSlide + 1} / ${slides.length}`;
+            let html = `<div class="slide-header"><div class="slide-titulo">${s.titulo}</div><div class="slide-subtitulo">${s.subtitulo}</div></div><div class="slide-body">`;
+
+            if (s.tipo === 'kpis') {
+                html += `<div class="slide-kpi-grid">${s.contenido.map(k => `
+      <div class="slide-kpi"><div class="slide-kpi-label">${k.label}</div><div class="slide-kpi-val" style="color:${k.color}">${k.val}</div></div>
+    `).join('')}</div>`;
+            } else if (s.tipo === 'balance') {
+                const d = s.contenido;
+                html += `<div class="slide-balance-grid">
+      <div class="slide-bal-bloque" style="border-color:#1d4ed8">
+        <div class="slide-bal-titulo" style="color:#1d4ed8">ACTIVOS</div>
+        <div class="slide-bal-row"><span>Activo corriente</span><span>${d.activoCte}</span></div>
+        <div class="slide-bal-row"><span>Activo no corriente</span><span>${d.activoNoCte}</span></div>
+        <div class="slide-bal-total" style="color:#1d4ed8">Total: ${d.activo}</div>
+      </div>
+      <div class="slide-bal-bloque" style="border-color:#dc2626">
+        <div class="slide-bal-titulo" style="color:#dc2626">PASIVOS</div>
+        <div class="slide-bal-row"><span>Pasivo corriente</span><span>${d.pasivoCte}</span></div>
+        <div class="slide-bal-row"><span>Pasivo LP</span><span>$155,077,270</span></div>
+        <div class="slide-bal-total" style="color:#dc2626">Total: ${d.pasivo}</div>
+      </div>
+      <div class="slide-bal-bloque" style="border-color:#7c3aed">
+        <div class="slide-bal-titulo" style="color:#7c3aed">PATRIMONIO</div>
+        <div class="slide-bal-row"><span>Capital social</span><span>$600,000,000</span></div>
+        <div class="slide-bal-row"><span>Resultado período</span><span>$286,757,596</span></div>
+        <div class="slide-bal-total" style="color:#7c3aed">Total: ${d.patrimonio}</div>
+      </div>
+    </div>`;
+            } else if (s.tipo === 'eri') {
+                const d = s.contenido;
+                html += `<div class="slide-eri">
+      <div class="slide-eri-row mayor"><span>Ingresos operacionales</span><span style="color:#16a34a">${d.ingresos}</span></div>
+      <div class="slide-eri-row"><span>(-) Costo de ventas</span><span style="color:#dc2626">- ${d.costos}</span></div>
+      <div class="slide-eri-row sub"><span>Utilidad bruta</span><span>${d.utilBruta}</span></div>
+      <div class="slide-eri-row"><span>(-) Gastos operacionales</span><span style="color:#dc2626">- ${d.gastos}</span></div>
+      <div class="slide-eri-row sub"><span>Utilidad operacional</span><span>${d.utilOp}</span></div>
+      <div class="slide-eri-row total"><span>UTILIDAD NETA</span><span style="color:#16a34a">${d.utilNeta} · Margen ${d.margen}</span></div>
+    </div>`;
+            } else if (s.tipo === 'semaforo') {
+                html += `<div class="slide-semaforo-grid">${s.contenido.map(i => `
+      <div class="slide-sem-card">
+        <div class="slide-sem-dot ${i.estado}"></div>
+        <div class="slide-sem-nombre">${i.nombre}</div>
+        <div class="slide-sem-val">${i.val}</div>
+        <span class="ind-status ${i.estado}" style="font-size:11px;margin-top:4px">${i.estado === 'ok' ? 'Óptimo' : 'Revisar'}</span>
+      </div>
+    `).join('')}</div>`;
+            } else if (s.tipo === 'centros') {
+                const total = s.contenido.reduce((a, x) => a + x.ing, 0);
+                html += `<div class="slide-centros-grid">${s.contenido.map(cc => `
+      <div class="slide-cc-card">
+        <div class="slide-cc-cod" style="color:${cc.color}">${cc.cod}</div>
+        <div class="slide-cc-nombre">${cc.name}</div>
+        <div class="slide-cc-val" style="color:${cc.color}">${fmt(cc.ing)}</div>
+        <div class="slide-cc-pct">${(cc.ing / total * 100).toFixed(1)}% del total</div>
+      </div>
+    `).join('')}</div>`;
+            }
+            html += '</div>';
+            document.getElementById('presenta-slides').innerHTML = html;
+        }
+
+        // Hook navigate para cargar reporte cliente
+        const _navOrig = navigate;
+        function navigate(page, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            if (el) el.classList.add('active');
+            const titles = {
+                dashboard: 'Dashboard general', empresas: 'Mis empresas', carga: 'Cargar datos',
+                esf: 'Estado de situación financiera', eri: 'Estado de resultados',
+                balance: 'Balance general', centros: 'Centros de costo',
+                indicadores: 'Indicadores financieros', comparativo: 'Comparativo mensual',
+                'reporte-cliente': 'Reporte ejecutivo para cliente'
+            };
+            document.getElementById('page-title').textContent = titles[page] || page;
+            if (page === 'centros') renderCentros();
+            if (page === 'balance') renderBalance();
+            if (page === 'comparativo') renderComparativo();
+            if (page === 'dashboard') renderDashboard();
+            if (page === 'reporte-cliente') renderReporteCliente();
+        }
+
+        // ======== INIT ========
+        renderDashboard();
+    </script>
+
+
+    <style>
+        /* ===== REPORTE EJECUTIVO ===== */
+        .rpt-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .rpt-header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .rpt-logo-mark {
+            font-family: var(--display);
+            font-size: 18px;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .rpt-logo-mark span {
+            color: var(--accent);
+        }
+
+        .rpt-empresa-nombre {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .rpt-empresa-meta {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 3px;
+        }
+
+        .rpt-header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .rpt-btn-pri {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 8px 18px;
+            font-size: 13px;
+            font-family: var(--font);
+            cursor: pointer;
+            font-weight: 500;
+            box-shadow: 0 1px 4px rgba(29, 78, 216, 0.25);
+            transition: background 0.15s;
+        }
+
+        .rpt-btn-pri:hover {
+            background: var(--accent2);
+        }
+
+        .rpt-btn-sec {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px 18px;
+            font-size: 13px;
+            font-family: var(--font);
+            cursor: pointer;
+            font-weight: 500;
+            transition: border-color 0.15s;
+        }
+
+        .rpt-btn-sec:hover {
+            border-color: var(--border2);
+        }
+
+        .rpt-kpi-row {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .rpt-kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.2s;
+        }
+
+        .rpt-kpi-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .rpt-kpi-label {
+            font-size: 10px;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+
+        .rpt-kpi-val {
+            font-size: 20px;
+            font-family: var(--mono);
+            font-weight: 600;
+        }
+
+        .rpt-kpi-sub {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 4px;
+        }
+
+        .rpt-kpi-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            opacity: 0.7;
+        }
+
+        .rpt-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        /* Semáforo */
+        .semaforo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            padding-top: 4px;
+        }
+
+        .semaforo-cat {}
+
+        .semaforo-cat-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .semaforo-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .semaforo-row:last-child {
+            border-bottom: none;
+        }
+
+        .semaforo-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .semaforo-dot.ok {
+            background: var(--green);
+        }
+
+        .semaforo-dot.warn {
+            background: var(--amber);
+        }
+
+        .semaforo-dot.bad {
+            background: var(--red);
+        }
+
+        .semaforo-nombre {
+            font-size: 12px;
+            color: var(--text2);
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .semaforo-val {
+            font-size: 12px;
+            font-family: var(--mono);
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .semaforo-ref {
+            font-size: 10px;
+            color: var(--text3);
+            font-family: var(--mono);
+            margin-left: auto;
+        }
+
+        .semaforo-desc {
+            font-size: 10px;
+            color: var(--text3);
+            width: 100%;
+            margin-left: 17px;
+        }
+
+        /* ERI resumido */
+        .rpt-eri-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 10px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rpt-eri-row.top {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .rpt-eri-row.sub {
+            background: var(--surface2);
+            font-weight: 500;
+            color: var(--text);
+            border-radius: 4px;
+            margin: 4px 0;
+            border-bottom: none;
+        }
+
+        .rpt-eri-row.total {
+            background: var(--accent-light);
+            font-weight: 700;
+            color: var(--accent);
+            border-radius: var(--radius-sm);
+            border-bottom: none;
+            margin-top: 6px;
+            padding: 12px 10px;
+        }
+
+        /* Balance columnas */
+        .rpt-balance-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .rpt-balance-col {}
+
+        .rpt-balance-col-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid currentColor;
+        }
+
+        .rpt-bal-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .rpt-bal-row span:first-child {
+            color: var(--text2);
+        }
+
+        .rpt-bal-row span:last-child {
+            font-family: var(--mono);
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .rpt-bal-row.sub {
+            background: var(--surface2);
+            padding: 7px 8px;
+            border-radius: 4px;
+            border-bottom: none;
+        }
+
+        .rpt-bal-row.sub span {
+            font-weight: 600;
+            color: var(--text) !important;
+        }
+
+        .rpt-bal-row.total {
+            padding: 10px 0;
+            border-top: 2px solid var(--border);
+            border-bottom: none;
+            margin-top: 4px;
+        }
+
+        .rpt-bal-row.total span:first-child {
+            font-weight: 700;
+            color: var(--text) !important;
+        }
+
+        .rpt-nota {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            margin-bottom: 8px;
+        }
+
+        /* ===== MODO PRESENTACIÓN — todo scoped bajo #presenta-overlay ===== */
+        #presenta-overlay {
+            position: fixed;
+            inset: 0;
+            background: #0f172a;
+            z-index: 1000;
+            flex-direction: column;
+            overflow: hidden;
+            color: #e2e8f0;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        #presenta-overlay .presenta-bar {
+            background: #1e293b;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0 28px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        #presenta-overlay .presenta-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        #presenta-overlay .presenta-logo span {
+            color: #60a5fa;
+        }
+
+        #presenta-overlay .presenta-close {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.15s;
+        }
+
+        #presenta-overlay .presenta-close:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        #presenta-overlay .presenta-slides {
+            flex: 1;
+            padding: 32px 48px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #presenta-overlay .slide-header {
+            margin-bottom: 28px;
+        }
+
+        #presenta-overlay .slide-titulo {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        #presenta-overlay .slide-subtitulo {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 6px;
+            font-family: 'DM Mono', monospace;
+        }
+
+        #presenta-overlay .slide-body {
+            flex: 1;
+        }
+
+        #presenta-overlay .slide-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        #presenta-overlay .slide-kpi {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        #presenta-overlay .slide-kpi-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        #presenta-overlay .slide-kpi-val {
+            font-size: 30px;
+            font-family: 'DM Mono', monospace;
+            font-weight: 600;
+        }
+
+        #presenta-overlay .slide-balance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        #presenta-overlay .slide-bal-bloque {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        #presenta-overlay .slide-bal-titulo {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+        }
+
+        #presenta-overlay .slide-bal-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            font-family: 'DM Mono', monospace;
+        }
+
+        #presenta-overlay .slide-bal-total {
+            margin-top: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'DM Mono', monospace;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #presenta-overlay .slide-eri {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        #presenta-overlay .slide-eri-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.8);
+            font-family: 'DM Mono', monospace;
+        }
+
+        #presenta-overlay .slide-eri-row.mayor {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        #presenta-overlay .slide-eri-row.sub {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-weight: 500;
+            border-radius: 6px;
+            border-bottom: none;
+            margin: 6px 0;
+        }
+
+        #presenta-overlay .slide-eri-row.total {
+            background: rgba(29, 78, 216, 0.3);
+            color: #60a5fa;
+            font-weight: 700;
+            font-size: 16px;
+            border-radius: 8px;
+            border-bottom: none;
+            margin-top: 10px;
+            padding: 16px;
+        }
+
+        #presenta-overlay .slide-semaforo-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        #presenta-overlay .slide-sem-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        #presenta-overlay .slide-sem-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-bottom: 8px;
+        }
+
+        #presenta-overlay .slide-sem-dot.ok {
+            background: #34d399;
+        }
+
+        #presenta-overlay .slide-sem-dot.warn {
+            background: #fbbf24;
+        }
+
+        #presenta-overlay .slide-sem-nombre {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 6px;
+        }
+
+        #presenta-overlay .slide-sem-val {
+            font-size: 22px;
+            font-family: 'DM Mono', monospace;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        #presenta-overlay .ind-status.ok {
+            background: rgba(52, 211, 153, 0.2);
+            color: #34d399;
+        }
+
+        #presenta-overlay .ind-status.warn {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        #presenta-overlay .slide-centros-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+        }
+
+        #presenta-overlay .slide-cc-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px 16px;
+        }
+
+        #presenta-overlay .slide-cc-cod {
+            font-size: 11px;
+            font-family: 'DM Mono', monospace;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        #presenta-overlay .slide-cc-nombre {
+            font-size: 13px;
+            color: #fff;
+            font-weight: 500;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        #presenta-overlay .slide-cc-val {
+            font-size: 20px;
+            font-family: 'DM Mono', monospace;
+            font-weight: 600;
+        }
+
+        #presenta-overlay .slide-cc-pct {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 4px;
+        }
+
+        #presenta-overlay .presenta-nav {
+            background: #1e293b;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-shrink: 0;
+        }
+
+        #presenta-overlay .presenta-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            padding: 8px 20px;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: background 0.15s;
+        }
+
+        #presenta-overlay .presenta-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+    </style>
+</body>
+
+</html>
